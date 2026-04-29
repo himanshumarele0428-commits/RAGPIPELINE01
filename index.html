@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RAG Pipeline for VWO Product Requirements using ChromaDB, Nomic Embed, and Groq LLM">
+  <title>RAG Pipeline | VWO Product Requirements</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <h1>🔮 RAG Pipeline — VWO Product Requirements</h1>
+  <span class="badge">ChromaDB + Nomic Embed + Groq</span>
+</header>
+
+<div class="container">
+
+  <!-- Section 1: Configuration & Ingest -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <span class="icon">⚙️</span>
+      <h2>Configuration & Ingestion</h2>
+    </div>
+    <div class="card-body">
+      <div class="config-grid">
+        <div>
+          <label>Groq API Key</label>
+          <input type="password" id="api-key" placeholder="gsk_...">
+        </div>
+        <div>
+          <label>Model</label>
+          <select id="model-select">
+            <option value="llama-3.2-1b-preview">Llama 3.2 1B</option>
+            <option value="llama-3.1-8b-instant">Llama 3.1 8B</option>
+            <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
+            <option value="llama3-70b-8192">Llama 3 70B</option>
+            <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
+          </select>
+        </div>
+        <div>
+          <label>Chunk Size</label>
+          <input type="number" id="chunk-size" value="500" min="100" max="2000">
+        </div>
+        <div>
+          <label>Overlap</label>
+          <input type="number" id="overlap" value="50" min="0" max="500">
+        </div>
+        <div>
+          <button class="btn btn-primary" id="btn-ingest" onclick="ingestPDFs()">⚡ Ingest PDFs</button>
+        </div>
+      </div>
+      <div id="pdf-list" style="margin-top:16px"></div>
+      <div id="status" class="status-bar" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- Section 2: PDF Pages & Chunks (side by side) -->
+  <div class="grid-2" style="margin-bottom:20px">
+    <!-- PDF Pages -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">📄</span>
+        <h2>PDF Content (Pages)</h2>
+      </div>
+      <div class="card-body">
+        <div id="pages-content" class="pages-container">
+          <div class="empty-state"><div class="icon">📃</div><p>Ingest PDFs to see page content here.</p></div>
+        </div>
+      </div>
+    </div>
+    <!-- Chunks -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">🧩</span>
+        <h2>Document Chunks</h2>
+      </div>
+      <div class="card-body">
+        <div id="chunks-content" class="chunks-container">
+          <div class="empty-state"><div class="icon">🧩</div><p>Ingest PDFs to see chunks here.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Query Interface -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <span class="icon">💬</span>
+      <h2>Ask a Question</h2>
+    </div>
+    <div class="card-body">
+      <!-- Pipeline Diagram -->
+      <div class="pipeline-diagram">
+        <div class="pipeline-node node-query">
+          🗣️ Query
+        </div>
+        <span class="pipeline-arrow">→</span>
+        <div class="pipeline-node node-embed">
+          🧬 Nomic Embed
+          <div class="pipeline-time" id="time-embed">—</div>
+        </div>
+        <span class="pipeline-arrow">→</span>
+        <div class="pipeline-node node-retrieve">
+          🗄️ ChromaDB
+          <div class="pipeline-time" id="time-retrieve">—</div>
+        </div>
+        <span class="pipeline-arrow">→</span>
+        <div class="pipeline-node node-llm">
+          🤖 Groq LLM
+          <div class="pipeline-time" id="time-llm">—</div>
+        </div>
+        <span class="pipeline-arrow">→</span>
+        <div class="pipeline-node node-answer">
+          ✅ Answer
+          <div class="pipeline-time" id="time-total">—</div>
+        </div>
+      </div>
+
+      <div class="query-input-row">
+        <input type="text" id="query-input" placeholder="Ask a question about VWO product requirements..." onkeydown="handleQueryKey(event)">
+        <div>
+          <label>Top-K</label>
+          <input type="number" id="top-k" value="5" min="1" max="20" style="width:70px">
+        </div>
+        <button class="btn btn-primary" id="btn-query" onclick="queryRAG()">🔍 Ask</button>
+      </div>
+
+      <div id="answer-content"></div>
+      <div id="retrieved-chunks" style="margin-top:16px"></div>
+    </div>
+  </div>
+
+  <!-- Section 4: Database Explorer -->
+  <div class="card" style="margin-bottom:40px">
+    <div class="card-header">
+      <span class="icon">🗄️</span>
+      <h2>ChromaDB Explorer</h2>
+      <button class="btn btn-secondary" onclick="loadDBInfo()" style="margin-left:auto;padding:6px 14px;font-size:12px">↻ Refresh</button>
+    </div>
+    <div class="card-body">
+      <div id="db-info">
+        <div class="empty-state"><div class="icon">🗄️</div><p>Database info will appear here after ingestion.</p></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

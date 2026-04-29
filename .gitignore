@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+chroma_db/
+data/
+input/
+.env
+venv/
+.vscode/
